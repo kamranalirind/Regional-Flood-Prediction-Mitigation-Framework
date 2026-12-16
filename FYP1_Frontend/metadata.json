@@ -1,0 +1,8 @@
+{
+  "name": "Regional Flood Prediction Framework",
+  "description": "An intelligent framework for flood risk estimation using machine learning and satellite-based environmental data (NDVI, NDSI, Precipitation).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
