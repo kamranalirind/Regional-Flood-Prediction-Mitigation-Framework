@@ -7,7 +7,9 @@
   "dev": "nodemon server.js",
   "seed": "node seed/seed.js",
   "seed:regions": "node seed/seed.js --regions-only",
-  "import:csv": "node seed/importCsv.js"
+  "import:csv": "node seed/importCsv.js",
+  "start": "node server.js",
+  "train": "node scripts/train.js"
 },
   "keywords": [],
   "author": "",

@@ -1,0 +1,58 @@
+### 1) Login (pehle register kar chuke hon). Token neeche auto use hota hai
+# @name login
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{ "email": "muneeb@test.com", "password": "123456" }
+
+###
+@token = {{login.response.body.token}}
+
+### Health
+GET http://localhost:5000/api/health
+
+### Regions
+GET http://localhost:5000/api/regions
+Authorization: Bearer {{token}}
+
+### Dashboard summary
+GET http://localhost:5000/api/dashboard/summary
+Authorization: Bearer {{token}}
+
+### Trends (last 24 months)
+GET http://localhost:5000/api/dashboard/trends?months=24
+Authorization: Bearer {{token}}
+
+### Train models (sirf admin)
+POST http://localhost:5000/api/models/train
+Authorization: Bearer {{token}}
+
+### Models list
+GET http://localhost:5000/api/models
+Authorization: Bearer {{token}}
+
+### Predict
+POST http://localhost:5000/api/predictions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "precipitation": 120, "temperature": 33, "ndvi": 0.3, "ndsi": 0.02 }
+
+### Map risks for a month
+GET http://localhost:5000/api/regions/risk?month=2010-08
+Authorization: Bearer {{token}}
+
+### Scan alerts for a month
+POST http://localhost:5000/api/alerts/scan
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "month": "2010-08" }
+
+### Alerts
+GET http://localhost:5000/api/alerts
+Authorization: Bearer {{token}}
+
+### Analysis
+GET http://localhost:5000/api/analysis
+Authorization: Bearer {{token}}

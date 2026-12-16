@@ -1,0 +1,84 @@
+{
+  "best": "Random Forest",
+  "trainSize": 1710,
+  "testSize": 487,
+  "splitDate": "2017-11-01",
+  "models": [
+    {
+      "modelName": "Linear Regression",
+      "metrics": {
+        "mae": 5.5388,
+        "rmse": 8.0163,
+        "r2": 0.0521
+      },
+      "parameters": {
+        "scaling": "StandardScaler"
+      },
+      "featureImportance": {
+        "precipitation": 0.0,
+        "temperature": 0.4993,
+        "ndvi": 0.0424,
+        "ndsi": 0.4582
+      }
+    },
+    {
+      "modelName": "Decision Tree",
+      "metrics": {
+        "mae": 5.8374,
+        "rmse": 8.7577,
+        "r2": -0.1314
+      },
+      "parameters": {
+        "max_depth": 6,
+        "min_samples_leaf": 5,
+        "random_state": 42
+      },
+      "featureImportance": {
+        "precipitation": 0.0,
+        "temperature": 0.0311,
+        "ndvi": 0.4168,
+        "ndsi": 0.5521
+      }
+    },
+    {
+      "modelName": "SVR",
+      "metrics": {
+        "mae": 5.3733,
+        "rmse": 8.5471,
+        "r2": -0.0776
+      },
+      "parameters": {
+        "kernel": "rbf",
+        "C": 10.0,
+        "epsilon": 0.5,
+        "gamma": "scale",
+        "scaling": "StandardScaler"
+      },
+      "featureImportance": {
+        "precipitation": 0.0,
+        "temperature": 0.3359,
+        "ndvi": 0.5101,
+        "ndsi": 0.154
+      }
+    },
+    {
+      "modelName": "Random Forest",
+      "metrics": {
+        "mae": 5.4065,
+        "rmse": 7.7713,
+        "r2": 0.1091
+      },
+      "parameters": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "random_state": 42
+      },
+      "featureImportance": {
+        "precipitation": 0.0,
+        "temperature": 0.3033,
+        "ndvi": 0.2445,
+        "ndsi": 0.4522
+      }
+    }
+  ]
+}

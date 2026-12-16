@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const modelRunSchema = new mongoose.Schema(
   {
+    batchId: { type: String, required: true, index: true }, // ek training run ke 4 models ka common id
     modelName: {
       type: String,
       required: true,
@@ -17,6 +18,7 @@ const modelRunSchema = new mongoose.Schema(
     dataVersion: { type: String, default: 'v1' },
     trainSize: { type: Number },
     testSize: { type: Number },
+    splitDate: { type: String },
     isBest: { type: Boolean, default: false },
     trainedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
