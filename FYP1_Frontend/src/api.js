@@ -33,7 +33,7 @@ async function request(path, { method = 'GET', body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new Error('Backend se connect nahi ho paya. Kya server (npm run dev) chal raha hai?');
+    throw new Error('Could not connect to the backend. Is the server (npm run dev) running?');
   }
 
   const data = await res.json().catch(() => ({}));
@@ -48,7 +48,7 @@ async function request(path, { method = 'GET', body } = {}) {
 export async function downloadCsv(path, filename) {
   const token = getToken();
   const res = await fetch(`${BASE}/api${path}`, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error('Download fail ho gaya');
+  if (!res.ok) throw new Error('Download failed');
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -65,6 +65,7 @@ export const api = {
   summary: () => request('/dashboard/summary'),
   trends: (months = 24) => request(`/dashboard/trends?months=${months}`),
   regions: () => request('/regions'),
+  indicators: (id, month) => request(`/regions/${id}/indicators${month ? `?month=${month}` : ''}`),
   regionRisks: (month) => request(`/regions/risk${month ? `?month=${month}` : ''}`),
   models: () => request('/models'),
   train: () => request('/models/train', { method: 'POST' }),

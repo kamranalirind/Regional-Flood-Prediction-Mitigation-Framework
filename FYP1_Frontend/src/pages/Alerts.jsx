@@ -61,7 +61,7 @@ export default function Alerts({ user, onChange }) {
               type="month"
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              title="Khali chhodein to sab se naya data scan hoga"
+              title="Leave empty to scan the latest data"
               className="px-3 py-2.5 border border-slate-200 rounded-xl text-sm font-medium bg-white"
             />
             <button
@@ -80,7 +80,7 @@ export default function Alerts({ user, onChange }) {
 
       {!alerts && !error && <Loading text="Loading alerts..." />}
       {alerts && alerts.length === 0 && (
-        <Empty title="Koi alert nahi" text="'Scan Regions' dabayen (aap koi mahina bhi chun sakte hain, jaise 2010-08) ya Prediction page se region select kar ke prediction chalayen." />
+        <Empty title="No alerts" text="Press 'Scan Regions' (you can also select a month, such as 2010-08), or select a region on the Prediction page and run a prediction." />
       )}
 
       <div className="space-y-4">

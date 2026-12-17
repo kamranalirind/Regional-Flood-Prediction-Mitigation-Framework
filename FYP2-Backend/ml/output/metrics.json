@@ -1,32 +1,32 @@
 {
   "best": "Random Forest",
-  "trainSize": 1710,
-  "testSize": 487,
-  "splitDate": "2017-11-01",
+  "trainSize": 5655,
+  "testSize": 1631,
+  "splitDate": "2017-10-01",
   "models": [
     {
       "modelName": "Linear Regression",
       "metrics": {
-        "mae": 5.5388,
-        "rmse": 8.0163,
-        "r2": 0.0521
+        "mae": 4.8217,
+        "rmse": 6.6495,
+        "r2": 0.0661
       },
       "parameters": {
         "scaling": "StandardScaler"
       },
       "featureImportance": {
-        "precipitation": 0.0,
-        "temperature": 0.4993,
-        "ndvi": 0.0424,
-        "ndsi": 0.4582
+        "precipitation": 0.1394,
+        "temperature": 0.7186,
+        "ndvi": 0.132,
+        "ndsi": 0.01
       }
     },
     {
       "modelName": "Decision Tree",
       "metrics": {
-        "mae": 5.8374,
-        "rmse": 8.7577,
-        "r2": -0.1314
+        "mae": 4.0266,
+        "rmse": 6.1247,
+        "r2": 0.2077
       },
       "parameters": {
         "max_depth": 6,
@@ -34,18 +34,18 @@
         "random_state": 42
       },
       "featureImportance": {
-        "precipitation": 0.0,
-        "temperature": 0.0311,
-        "ndvi": 0.4168,
-        "ndsi": 0.5521
+        "precipitation": 0.0521,
+        "temperature": 0.2144,
+        "ndvi": 0.6195,
+        "ndsi": 0.1141
       }
     },
     {
       "modelName": "SVR",
       "metrics": {
-        "mae": 5.3733,
-        "rmse": 8.5471,
-        "r2": -0.0776
+        "mae": 3.8106,
+        "rmse": 6.3178,
+        "r2": 0.157
       },
       "parameters": {
         "kernel": "rbf",
@@ -55,18 +55,18 @@
         "scaling": "StandardScaler"
       },
       "featureImportance": {
-        "precipitation": 0.0,
-        "temperature": 0.3359,
-        "ndvi": 0.5101,
-        "ndsi": 0.154
+        "precipitation": 0.0869,
+        "temperature": 0.3204,
+        "ndvi": 0.3518,
+        "ndsi": 0.241
       }
     },
     {
       "modelName": "Random Forest",
       "metrics": {
-        "mae": 5.4065,
-        "rmse": 7.7713,
-        "r2": 0.1091
+        "mae": 3.7977,
+        "rmse": 5.8525,
+        "r2": 0.2766
       },
       "parameters": {
         "n_estimators": 200,
@@ -74,10 +74,10 @@
         "random_state": 42
       },
       "featureImportance": {
-        "precipitation": 0.0,
-        "temperature": 0.3033,
-        "ndvi": 0.2445,
-        "ndsi": 0.4522
+        "precipitation": 0.0814,
+        "temperature": 0.2393,
+        "ndvi": 0.5163,
+        "ndsi": 0.163
       }
     }
   ]

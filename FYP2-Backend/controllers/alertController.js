@@ -26,7 +26,7 @@ exports.update = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) throw httpError(400, 'Invalid alert id');
   if (!STATUSES.includes(req.body.status)) {
-    throw httpError(400, `status in mein se ek hona chahiye: ${STATUSES.join(', ')}`);
+    throw httpError(400, `status must be one of: ${STATUSES.join(', ')}`);
   }
   const alert = await Alert.findByIdAndUpdate(id, { status: req.body.status }, { returnDocument: 'after' })
     .populate('region', 'name province');
@@ -38,7 +38,7 @@ exports.update = asyncHandler(async (req, res) => {
 // -> har region ke (sab se naye ya chune hue mahine ke) data ka risk dekh kar alerts banana
 exports.scan = asyncHandler(async (req, res) => {
   const th = await getThresholds(req.user._id);
-  if (!th.alertsEnabled) throw httpError(400, 'Settings mein alerts disabled hain');
+  if (!th.alertsEnabled) throw httpError(400, 'Alerts are disabled in Settings');
 
   const month = req.body && req.body.month ? String(req.body.month) : null;
   const risks = await latestRegionRisks(th, month);

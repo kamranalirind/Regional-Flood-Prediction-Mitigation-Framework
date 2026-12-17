@@ -11,7 +11,7 @@ const { toCsv } = require('../utils/csv');
 // POST /api/predictions
 exports.create = asyncHandler(async (req, res) => {
   if (!isModelReady()) {
-    throw httpError(503, 'ML model abhi train nahi hua. Admin "Retrain models" chalaye ya terminal mein "npm run train" chalayen.');
+    throw httpError(503, 'The ML model has not been trained yet. An admin must click "Retrain models" or run "npm run train".');
   }
 
   const inputs = {

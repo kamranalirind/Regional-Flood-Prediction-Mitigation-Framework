@@ -62,7 +62,7 @@ def main():
     df = df.dropna(subset=FEATURES + [TARGET]).sort_values("date").reset_index(drop=True)
 
     if len(df) < 30:
-        raise SystemExit("Training ke liye kam az kam 30 rows chahiye")
+        raise SystemExit("Training requires at least 30 rows")
 
     # Time-aware split: purani dates par train, nayi dates par test (random shuffle nahi)
     dates = np.sort(df["date"].unique())
@@ -71,7 +71,7 @@ def main():
     train = df[df["date"] < split_date]
     test = df[df["date"] >= split_date]
     if len(train) < 10 or len(test) < 5:
-        raise SystemExit("Train/test split ke liye data kam hai")
+        raise SystemExit("Insufficient data for the train/test split")
 
     X_train, y_train = train[FEATURES], train[TARGET]
     X_test, y_test = test[FEATURES], test[TARGET]

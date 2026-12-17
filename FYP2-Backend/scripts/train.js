@@ -9,10 +9,10 @@ const { trainModels } = require('../services/mlService');
 (async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-    console.log('MongoDB connected. Training shuru...');
+    console.log('MongoDB connected. Starting training...');
     const r = await trainModels(null);
     console.log(`\nTrain rows: ${r.trainSize} | Test rows: ${r.testSize} | Test period starts: ${r.splitDate}`);
-    if (r.usedSynthetic) console.log('WARNING: real data kam tha, synthetic data par train hua. Is ke results report mein na likhein!');
+    if (r.usedSynthetic) console.log('WARNING: insufficient real data was available; the model was trained on synthetic data. Do not include these results in the report!');
     console.table(
       r.models.map((m) => ({
         model: m.modelName,

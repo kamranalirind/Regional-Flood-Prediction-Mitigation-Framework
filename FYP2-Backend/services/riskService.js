@@ -35,7 +35,7 @@ async function latestRegionRisks(thresholds, month = null) {
       preds = (await predictBatch(rows.map((x) => x.rec))).predictions;
       source = 'model';
     } catch (e) {
-      console.error('Batch prediction failed, observed values use ho rahi hain:', e.message);
+      console.error('Batch prediction failed, falling back to observed values', e.message);
     }
   }
 

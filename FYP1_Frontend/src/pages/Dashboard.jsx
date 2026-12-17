@@ -30,7 +30,7 @@ export default function Dashboard() {
   if (loading) return <Loading text="Loading dashboard..." />;
   if (error) return <ErrorBox message={error} />;
   if (!summary || summary.totalRecords === 0) {
-    return <Empty title="Database mein abhi koi data nahi" text="Pehle backend mein CSV import karein (npm run import:csv)." />;
+    return <Empty title="No data is currently available in the database" text="Import a CSV into the backend first (npm run import:csv)." />;
   }
 
   const best = models.find((m) => m.isBest);
@@ -66,7 +66,7 @@ export default function Dashboard() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
             <div>
               <h2 className="text-xl font-bold text-slate-900">Risk Trends</h2>
-              <p className="text-sm text-slate-500">Monthly average across {summary.regionsCount} Sindh districts (observed data)</p>
+              <p className="text-sm text-slate-500">Monthly average across {summary.regionsCount} districts of Pakistan (observed data)</p>
             </div>
             <div className="flex gap-2">
               {[
@@ -122,7 +122,7 @@ export default function Dashboard() {
               )}
             </>
           ) : (
-            <Empty title="Models abhi train nahi hue" text="Settings page se (admin) ya terminal mein 'npm run train' chalayen." />
+            <Empty title="Models have not been trained yet" text="Run 'npm run train' from the Settings page (admin) or terminal." />
           )}
         </div>
       </div>

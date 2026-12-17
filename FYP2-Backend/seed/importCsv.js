@@ -1,3 +1,9 @@
+// GEE se aayi CSV ko database mein daalta hai.
+// Usage: npm run import:csv -- data/file.csv [dataVersion] [source] [--clear-sample]
+//
+// Har import ke baad poore database ka floodRiskTarget dobara scale hota hai:
+//   floodRiskTarget = floodPct / (sab regions aur sab mahino mein sab se bada floodPct) * 100
+// Is liye alag alag provinces ki CSV alag alag chalane par bhi label ek hi scale par rehta hai.
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
@@ -18,7 +24,33 @@ if (!file) {
 }
 
 const num = (v) => (v === undefined || v === null || String(v).trim() === '' ? null : Number(v));
-const MIN_VALID = 0.5; // jin mahino mein 50% se kam pixels valid hon unhe chhod dein
+const MIN_VALID = 0.5; // jin mahino mein 50% se kam pixels valid hon (badal wagaira) unhe chhod dein
+
+async function renormalizeAll() {
+  const agg = await EnvironmentalData.aggregate([
+    { $match: { floodPct: { $ne: null } } },
+    { $group: { _id: null, max: { $max: '$floodPct' }, n: { $sum: 1 } } },
+  ]);
+  if (!agg.length || !(agg[0].max > 0)) return { max: 0, n: 0 };
+  const { max, n } = agg[0];
+
+  const cursor = EnvironmentalData.find({ floodPct: { $ne: null } }).select('floodPct').lean().cursor();
+  let ops = [];
+  for await (const d of cursor) {
+    ops.push({
+      updateOne: {
+        filter: { _id: d._id },
+        update: { $set: { floodRiskTarget: Number(((d.floodPct / max) * 100).toFixed(2)) } },
+      },
+    });
+    if (ops.length === 1000) {
+      await EnvironmentalData.bulkWrite(ops, { ordered: false });
+      ops = [];
+    }
+  }
+  if (ops.length) await EnvironmentalData.bulkWrite(ops, { ordered: false });
+  return { max, n };
+}
 
 async function run() {
   await mongoose.connect(process.env.MONGO_URI);
@@ -37,13 +69,8 @@ async function run() {
   });
   console.log(`Rows read: ${rows.length}`);
 
-  // low-quality (cloudy) rows hatana
   const usable = rows.filter((r) => num(r.validFrac) === null || num(r.validFrac) >= MIN_VALID);
   console.log(`Low-quality (cloudy) rows skipped: ${rows.length - usable.length}`);
-
-  // floodPct ko 0-100 target mein badalna (sab se zyada flood wala mahina = 100)
-  const maxFlood = Math.max(...usable.map((r) => num(r.floodPct) || 0), 0);
-  console.log(`Max floodPct in data: ${maxFlood}`);
 
   const ops = [];
   const skipped = { unknownRegion: new Set(), badRow: 0 };
@@ -61,11 +88,8 @@ async function run() {
     const temperature = num(r.temperature);
     const ndvi = num(r.ndvi);
     const ndsi = num(r.ndsi);
-
-    let floodRiskTarget = num(r.floodRiskTarget);
-    if (floodRiskTarget === null && num(r.floodPct) !== null && maxFlood > 0) {
-      floodRiskTarget = Number(((num(r.floodPct) / maxFlood) * 100).toFixed(2));
-    }
+    const floodPct = num(r.floodPct);
+    const validFrac = num(r.validFrac);
 
     const required = [precipitation, temperature, ndvi, ndsi];
     if (isNaN(date.getTime()) || required.some((v) => v === null || Number.isNaN(v))) {
@@ -79,7 +103,7 @@ async function run() {
         update: {
           $set: {
             region: regionId, date, precipitation, temperature, ndvi, ndsi,
-            floodRiskTarget, source, dataVersion: version,
+            floodPct, validFrac, source, dataVersion: version,
           },
         },
         upsert: true,
@@ -93,13 +117,19 @@ async function run() {
   console.log(`Imported/updated: ${ops.length}`);
   console.log(`Skipped bad rows: ${skipped.badRow}`);
   if (skipped.unknownRegion.size) {
-    console.log('Unknown regions (CSV ke naam Region collection se match nahi kiye):', [...skipped.unknownRegion]);
+    console.log('Unknown regions (run "npm run seed:pk" first):', [...skipped.unknownRegion]);
   }
 
   if (flags.includes('--clear-sample')) {
     const removed = await EnvironmentalData.deleteMany({ source: 'sample-synthetic' });
     console.log(`Synthetic sample records removed: ${removed.deletedCount}`);
   }
+
+  const norm = await renormalizeAll();
+  console.log(`Label rescaled over ${norm.n} rows. Max floodPct in database = ${Number(norm.max).toFixed(3)} (= 100)`);
+  const total = await EnvironmentalData.countDocuments();
+  const regionsWithData = (await EnvironmentalData.distinct('region')).length;
+  console.log(`Database now has ${total} records for ${regionsWithData} regions`);
 
   await mongoose.disconnect();
 }

@@ -18,7 +18,7 @@ export default function Analysis() {
 
   if (error) return <ErrorBox message={error} />;
   if (!data) return <Loading text="Analysing indicators..." />;
-  if (data.sampleSize === 0) return <Empty title="Analysis ke liye data nahi" text="Pehle data import karein." />;
+  if (data.sampleSize === 0) return <Empty title="No data available for analysis" text="Import data first." />;
 
   const maxMonth = Math.max(...data.monthly.map((m) => m.avgRisk || 0), 1);
   const topRegion = data.topRegions[0];
@@ -98,7 +98,7 @@ export default function Analysis() {
               </h4>
               {topRegion && (
                 <p className="text-xs text-slate-400 leading-relaxed font-medium">
-                  Historically, <span className="text-white font-bold">{topRegion.name}</span> has the highest average flood risk index ({topRegion.avgRisk}) in this dataset, with a peak of {topRegion.maxRisk}.
+                  Historically, <span className="text-white font-bold">{topRegion.name}</span>{topRegion.province ? ` (${topRegion.province})` : ''} has the highest average flood risk index ({topRegion.avgRisk}) in this dataset, with a peak of {topRegion.maxRisk}.
                   {data.topRegions[1] && ` Next: ${data.topRegions[1].name} (${data.topRegions[1].avgRisk}).`}
                 </p>
               )}
@@ -109,7 +109,7 @@ export default function Analysis() {
           </div>
         </div>
       </div>
-      {data.usedSynthetic && <ErrorBox message="Yeh analysis synthetic data par hai. Real data import karein." />}
+      {data.usedSynthetic && <ErrorBox message="This analysis is based on synthetic data. Import real data." />}
     </div>
   );
 }

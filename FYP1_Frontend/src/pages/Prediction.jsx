@@ -15,6 +15,9 @@ export default function Prediction({ user, onAlertChange }) {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [month, setMonth] = useState('');
+  const [loadingInd, setLoadingInd] = useState(false);
+  const [note, setNote] = useState('');
   const canPredict = user?.role !== 'viewer';
 
   useEffect(() => {
@@ -41,6 +44,42 @@ export default function Prediction({ user, onAlertChange }) {
     }
   };
 
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  // Database mein stored satellite (GEE) values se sliders bharna
+  const loadIndicators = async () => {
+    if (!regionId) {
+      setError('Select a region first, then load satellite values.');
+      return;
+    }
+    setError('');
+    setNote('');
+    setLoadingInd(true);
+    try {
+      const d = await api.indicators(regionId, month || undefined);
+      const i = d.indicators;
+      setParams({
+        precipitation: clamp(Number(i.precipitation.toFixed(1)), 0, 600),
+        temp: clamp(Number(i.temperature.toFixed(1)), -20, 50),
+        ndvi: clamp(Number(i.ndvi.toFixed(3)), 0, 1),
+        ndsi: clamp(Number(i.ndsi.toFixed(3)), 0, 1),
+      });
+      setNote(
+        `Loaded ${d.region} (${d.province}) satellite values for ${new Date(d.date).toISOString().slice(0, 7)}.` +
+          (d.observedRiskIndex != null ? ` Observed flood index that month: ${d.observedRiskIndex}.` : '')
+      );
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoadingInd(false);
+    }
+  };
+
+  const byProvince = regions.reduce((acc, r) => {
+    (acc[r.province] = acc[r.province] || []).push(r);
+    return acc;
+  }, {});
+
   const top = result
     ? Object.entries(result.model.featureImportance || {}).sort((a, b) => b[1] - a[1])[0]
     : null;
@@ -65,18 +104,42 @@ export default function Prediction({ user, onAlertChange }) {
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-blue-500"
               >
                 <option value="">No region</option>
-                {regions.map((r) => (
-                  <option key={r._id} value={r._id}>
-                    {r.name}
-                  </option>
+                {Object.entries(byProvince).map(([prov, list]) => (
+                  <optgroup key={prov} label={prov}>
+                    {list.map((r) => (
+                      <option key={r._id} value={r._id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
+
+              <div className="mt-3 flex items-center gap-2">
+                <input
+                  type="month"
+                  value={month}
+                  onChange={(e) => setMonth(e.target.value)}
+                  title="Leave empty to use the latest month"
+                  className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-sm font-medium outline-none focus:border-blue-500"
+                />
+                <button
+                  onClick={loadIndicators}
+                  disabled={loadingInd}
+                  className="px-4 py-2.5 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800 disabled:opacity-60 whitespace-nowrap"
+                >
+                  {loadingInd ? 'Loading...' : 'Load satellite values'}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
+                {note || 'Set the sliders manually, or select a region and month to load stored satellite (GEE) values from the database.'}
+              </p>
             </div>
 
-            <Slider icon={CloudRain} iconCls="text-blue-400" valCls="text-blue-600" label="Precipitation (mm/month)" value={params.precipitation} min={0} max={300} step={1} onChange={(v) => setParams({ ...params, precipitation: v })} />
-            <Slider icon={Thermometer} iconCls="text-orange-400" valCls="text-orange-600" label="Temperature (°C)" value={params.temp} min={0} max={50} step={1} onChange={(v) => setParams({ ...params, temp: v })} />
-            <Slider icon={Leaf} iconCls="text-green-400" valCls="text-green-600" label="Vegetation (NDVI)" value={params.ndvi} min={0} max={1} step={0.01} fixed={2} onChange={(v) => setParams({ ...params, ndvi: v })} />
-            <Slider icon={RefreshCw} iconCls="text-indigo-400" valCls="text-indigo-600" label="Snow Index (NDSI)" value={params.ndsi} min={0} max={1} step={0.01} fixed={2} onChange={(v) => setParams({ ...params, ndsi: v })} />
+            <Slider icon={CloudRain} iconCls="text-blue-400" valCls="text-blue-600" label="Precipitation (mm/month)" value={params.precipitation} min={0} max={600} step={0.1} fixed={1} onChange={(v) => setParams({ ...params, precipitation: v })} />
+            <Slider icon={Thermometer} iconCls="text-orange-400" valCls="text-orange-600" label="Temperature (°C)" value={params.temp} min={-20} max={50} step={0.1} fixed={1} onChange={(v) => setParams({ ...params, temp: v })} />
+            <Slider icon={Leaf} iconCls="text-green-400" valCls="text-green-600" label="Vegetation (NDVI)" value={params.ndvi} min={0} max={1} step={0.001} fixed={3} onChange={(v) => setParams({ ...params, ndvi: v })} />
+            <Slider icon={RefreshCw} iconCls="text-indigo-400" valCls="text-indigo-600" label="Snow Index (NDSI)" value={params.ndsi} min={0} max={1} step={0.001} fixed={3} onChange={(v) => setParams({ ...params, ndsi: v })} />
 
             <button
               onClick={run}
@@ -85,7 +148,7 @@ export default function Prediction({ user, onAlertChange }) {
             >
               {loading ? 'Running model...' : 'Run Prediction Model'}
             </button>
-            {!canPredict && <p className="text-xs text-slate-400">Viewer role predictions run nahi kar sakta.</p>}
+            {!canPredict && <p className="text-xs text-slate-400">Users with the viewer role cannot run predictions.</p>}
           </div>
         </div>
 

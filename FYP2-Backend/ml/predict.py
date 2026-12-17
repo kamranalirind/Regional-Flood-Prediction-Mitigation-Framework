@@ -15,7 +15,7 @@ warnings.filterwarnings("ignore")
 
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "best_model.joblib")
 if not os.path.exists(path):
-    print("Model file nahi mili, pehle training chalayen", file=sys.stderr)
+    print("Model file not found. Run training first.", file=sys.stderr)
     sys.exit(1)
 
 bundle = joblib.load(path)

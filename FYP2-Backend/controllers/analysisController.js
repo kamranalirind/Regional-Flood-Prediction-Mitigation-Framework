@@ -59,6 +59,7 @@ exports.analysis = asyncHandler(async (req, res) => {
   // Region-wise historical average risk
   const regions = await Region.find().lean();
   const names = new Map(regions.map((r) => [String(r._id), r.name]));
+  const provinces = new Map(regions.map((r) => [String(r._id), r.province]));
   const byRegion = new Map();
   const byMonth = new Map();
   for (const d of data) {
@@ -78,6 +79,7 @@ exports.analysis = asyncHandler(async (req, res) => {
   const topRegions = [...byRegion.entries()]
     .map(([rid, v]) => ({
       name: names.get(rid) || rid,
+      province: provinces.get(rid) || '',
       avgRisk: Number((v.sum / v.n).toFixed(1)),
       maxRisk: Number(v.max.toFixed(1)),
     }))

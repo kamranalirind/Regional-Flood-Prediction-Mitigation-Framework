@@ -24,7 +24,7 @@ const runPython = (script, args = [], input = null) =>
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (err += d));
     child.on('error', (e) =>
-      reject(httpError(500, `Python start nahi hua ("${python}"). PYTHON_PATH check karein. ${e.message}`))
+      reject(httpError(500, `could not start Python ("${python}").Check PYTHON_PATH. ${e.message}`))
     );
     child.on('close', (code) => {
       if (code !== 0) {
@@ -34,7 +34,7 @@ const runPython = (script, args = [], input = null) =>
       try {
         resolve(JSON.parse(out));
       } catch (e) {
-        reject(httpError(500, `Python output samajh nahi aaya: ${out.slice(0, 200)}`));
+        reject(httpError(500, `could not parse Python output: ${out.slice(0, 200)}`));
       }
     });
     if (input !== null) child.stdin.write(JSON.stringify(input));
@@ -51,7 +51,7 @@ const pickInputs = (r) => ({
 // rows: [{precipitation, temperature, ndvi, ndsi}] -> { model, predictions: [0-100] }
 async function predictBatch(rows) {
   if (!rows.length) return { model: null, predictions: [] };
-  if (!isModelReady()) throw httpError(503, 'ML model abhi train nahi hua');
+  if (!isModelReady()) throw httpError(503, 'The ML model has not been trained yet.');
   return runPython('predict.py', [], rows.map(pickInputs));
 }
 
@@ -70,7 +70,7 @@ async function trainModels(userId = null) {
     usedSynthetic = true;
   }
   if (records.length < 30) {
-    throw httpError(400, 'Training ke liye kam az kam 30 records chahiye. Pehle data import karein.');
+    throw httpError(400, 'At least 30 records are needed for training.import data first.');
   }
 
   fs.mkdirSync(DATA_DIR, { recursive: true });

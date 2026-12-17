@@ -11,11 +11,13 @@ export default function Settings({ user }) {
   const [msg, setMsg] = useState('');
   const [training, setTraining] = useState(false);
   const [trainResult, setTrainResult] = useState(null);
+  const [regions, setRegions] = useState([]);
 
   const loadHealth = () => api.health().then(setHealth).catch(() => setHealth(null));
 
   useEffect(() => {
     api.settings().then((d) => setS(d.settings)).catch((e) => setError(e.message));
+    api.regions().then((d) => setRegions(d.regions)).catch(() => {});
     loadHealth();
   }, []);
 
@@ -32,7 +34,6 @@ export default function Settings({ user }) {
         moderateThreshold: Number(s.moderateThreshold),
         alertsEnabled: s.alertsEnabled,
         bufferHours: s.bufferHours,
-        regionFocus: s.regionFocus,
       });
       setS(d.settings);
       setMsg('Settings saved.');
@@ -72,18 +73,18 @@ export default function Settings({ user }) {
 
       <div className="space-y-6">
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm">
-          <h3 className="text-lg font-bold mb-6 text-slate-800">Regional Focus</h3>
+          <h3 className="text-lg font-bold mb-2 text-slate-800">Regional Coverage</h3>
+          <p className="text-xs text-slate-400 mb-6">Pakistan: {regions.length} districts / cities with satellite data</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {['Sindh', 'Punjab', 'KPK', 'Balochistan'].map((region) => {
-              const active = region === 'Sindh';
-              return (
-                <div key={region} className={cn('py-6 px-4 rounded-2xl border text-center', active ? 'bg-blue-600 border-blue-600 text-white shadow-xl shadow-blue-100' : 'bg-slate-50 border-slate-100 text-slate-400')}>
-                  <MapPin size={24} className={cn('mx-auto mb-3', active ? 'text-blue-200' : 'text-slate-300')} />
-                  <span className="font-black text-xs uppercase tracking-widest block">{region}</span>
-                  {!active && <span className="text-[9px] font-bold uppercase">Future work</span>}
-                </div>
-              );
-            })}
+            {Object.entries(
+              regions.reduce((acc, r) => ((acc[r.province] = (acc[r.province] || 0) + 1), acc), {})
+            ).map(([prov, count]) => (
+              <div key={prov} className="py-5 px-4 rounded-2xl border text-center bg-blue-600 border-blue-600 text-white shadow-xl shadow-blue-100">
+                <MapPin size={22} className="mx-auto mb-2 text-blue-200" />
+                <span className="font-black text-[11px] uppercase tracking-widest block">{prov}</span>
+                <span className="text-[10px] font-bold opacity-80">{count} districts</span>
+              </div>
+            ))}
           </div>
         </div>
 
