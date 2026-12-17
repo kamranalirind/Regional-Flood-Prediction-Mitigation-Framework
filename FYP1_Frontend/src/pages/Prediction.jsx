@@ -221,7 +221,7 @@ export default function Prediction({ user, onAlertChange }) {
               key="empty"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="flex-1 min-h-[360px] bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 gap-4 p-8"
+              className="flex-1 min-h-90 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 gap-4 p-8"
             >
               <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-lg text-slate-300">
                 <Activity size={32} strokeWidth={1.5} />
