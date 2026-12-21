@@ -10,7 +10,8 @@
     "import:csv": "node seed/importCsv.js",
     "start": "node server.js",
     "train": "node scripts/train.js",
-    "seed:pk": "node seed/seedPakistan.js"
+    "seed:pk": "node seed/seedPakistan.js",
+    "check:month": "node scripts/checkMonth.js"
   },
   "keywords": [],
   "author": "",
