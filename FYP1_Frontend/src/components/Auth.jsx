@@ -78,7 +78,7 @@ export default function Auth({ onLogin }) {
                   <label className="text-sm font-bold text-slate-700 block mb-2 px-1">Full Name</label>
                   <div className="relative">
                     <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                    <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Muneeb Nawaz" className={inputCls} />
+                    <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="enter your full name" className={inputCls} />
                   </div>
                 </motion.div>
               )}
