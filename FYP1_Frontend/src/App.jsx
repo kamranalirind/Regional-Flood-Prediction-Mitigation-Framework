@@ -36,7 +36,7 @@ export default function App() {
 
   useEffect(() => {
     if (authed) refreshAlerts();
-  }, [authed, activeTab, refreshAlerts]);
+  }, [authed, refreshAlerts]);
 
   const handleLogin = (token, u) => {
     saveSession(token, u);
@@ -47,8 +47,14 @@ export default function App() {
 
   const handleLogout = () => {
     clearSession();
+    setAlertCount(0);
     setAuthed(false);
     setUser(null);
+  };
+
+  const handleBell = () => {
+    setAlertCount(0);
+    setActiveTab('alerts');
   };
 
   if (!authed) return <Auth onLogin={handleLogin} />;
@@ -57,9 +63,9 @@ export default function App() {
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans selection:bg-blue-100 selection:text-blue-900">
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       <main className="lg:pl-64 min-h-screen transition-all duration-300">
-        <Header user={user} alertCount={alertCount} onLogout={handleLogout} onMenuToggle={() => setIsSidebarOpen(true)} onBell={() => setActiveTab('alerts')} />
+        <Header user={user} alertCount={alertCount} onLogout={handleLogout} onMenuToggle={() => setIsSidebarOpen(true)} onBell={handleBell} />
         <div className="p-4 sm:p-8 max-w-400 mx-auto">
-          {activeTab === 'dashboard' && <Dashboard />}
+          {activeTab === 'dashboard' && <Dashboard onAlertChange={refreshAlerts} />}
           {activeTab === 'prediction' && <Prediction user={user} onAlertChange={refreshAlerts} />}
           {activeTab === 'analysis' && <Analysis />}
           {activeTab === 'map' && <MapView />}

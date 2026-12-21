@@ -6,7 +6,7 @@ import { Loading, ErrorBox, Empty } from '../components/State';
 import { api, downloadCsv } from '../api';
 import { cn } from '../lib/utils';
 
-export default function Dashboard() {
+export default function Dashboard({ onAlertChange }) {
   const [summary, setSummary] = useState(null);
   const [trend, setTrend] = useState([]);
   const [models, setModels] = useState([]);
@@ -36,6 +36,17 @@ export default function Dashboard() {
   const best = models.find((m) => m.isBest);
   const sorted = [...models].sort((a, b) => b.metrics.r2 - a.metrics.r2);
 
+  const clearAlerts = async () => {
+    if (!window.confirm('Clear all alerts? This cannot be undone.')) return;
+    try {
+      await api.clearAlerts();
+      setSummary({ ...summary, activeAlerts: 0 });
+      onAlertChange?.();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-500">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -52,6 +63,8 @@ export default function Dashboard() {
           change={summary.activeAlerts > 0 ? 'Review' : undefined}
           trend="up"
           icon={RefreshCw}
+          onIconClick={clearAlerts}
+          iconActionTitle="Clear all alerts"
         />
         <StatsCard
           title="Dataset Records"

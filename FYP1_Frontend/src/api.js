@@ -71,6 +71,7 @@ export const api = {
   train: () => request('/models/train', { method: 'POST' }),
   predict: (b) => request('/predictions', { method: 'POST', body: b }),
   alerts: () => request('/alerts'),
+  clearAlerts: () => request('/alerts', { method: 'DELETE' }),
   updateAlert: (id, status) => request(`/alerts/${id}`, { method: 'PATCH', body: { status } }),
   scanAlerts: (month) => request('/alerts/scan', { method: 'POST', body: month ? { month } : {} }),
   settings: () => request('/settings'),

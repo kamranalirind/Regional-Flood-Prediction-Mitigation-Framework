@@ -34,6 +34,12 @@ exports.update = asyncHandler(async (req, res) => {
   res.json({ success: true, alert });
 });
 
+// DELETE /api/alerts
+exports.clear = asyncHandler(async (req, res) => {
+  const result = await Alert.deleteMany({});
+  res.json({ success: true, deletedCount: result.deletedCount || 0 });
+});
+
 // POST /api/alerts/scan   { month: '2010-08' } (optional)
 // -> har region ke (sab se naye ya chune hue mahine ke) data ka risk dekh kar alerts banana
 exports.scan = asyncHandler(async (req, res) => {

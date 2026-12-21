@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+ml/output/
+ml/output_backup/
+ml/data/training.csv
+tests/last_run.json

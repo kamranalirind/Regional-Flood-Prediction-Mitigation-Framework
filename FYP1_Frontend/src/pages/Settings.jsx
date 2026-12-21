@@ -102,13 +102,6 @@ export default function Settings({ user }) {
             <Row title="High risk threshold" sub="Risk index at or above this value is High">
               <input type="number" min={0} max={100} value={s.highThreshold} onChange={(e) => set({ highThreshold: e.target.value })} className={numCls} />
             </Row>
-            <Row title="Pre-flood buffer period (hours)" sub="Saved preference (used for future real-time forecasting)">
-              <div className="flex items-center gap-2">
-                <button onClick={() => set({ bufferHours: Math.max(1, s.bufferHours - 6) })} className="w-8 h-8 bg-white border border-slate-200 text-xs font-bold rounded-lg hover:border-blue-500">−</button>
-                <span className="w-10 text-center text-sm font-bold">{s.bufferHours}</span>
-                <button onClick={() => set({ bufferHours: Math.min(168, s.bufferHours + 6) })} className="w-8 h-8 bg-white border border-slate-200 text-xs font-bold rounded-lg hover:border-blue-500">+</button>
-              </div>
-            </Row>
           </div>
         </div>
 

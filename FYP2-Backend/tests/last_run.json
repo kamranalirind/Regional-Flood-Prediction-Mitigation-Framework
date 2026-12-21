@@ -1,0 +1,261 @@
+[
+  {
+    "id": "TC-01",
+    "module": "System",
+    "input": "GET /api/health",
+    "expected": "Status 200, database connected, model not trained yet",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-02",
+    "module": "Authentication",
+    "input": "Register with valid name, e-mail and password",
+    "expected": "201 Created, JWT token and user (role researcher) returned",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-03",
+    "module": "Authentication",
+    "input": "Register with an e-mail that already exists",
+    "expected": "400 Bad Request, duplicate e-mail rejected",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-04",
+    "module": "Authentication",
+    "input": "Register with a password shorter than 6 characters",
+    "expected": "400 Bad Request, validation message",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-05",
+    "module": "Authentication",
+    "input": "Login with valid credentials",
+    "expected": "200 OK and JWT token",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-06",
+    "module": "Authentication",
+    "input": "Login with a wrong password",
+    "expected": "401 Unauthorized",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-07",
+    "module": "Security",
+    "input": "Open a protected route without a token",
+    "expected": "401 Unauthorized",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-08",
+    "module": "Security",
+    "input": "Open a protected route with a tampered token",
+    "expected": "401 Unauthorized",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-09",
+    "module": "Regions",
+    "input": "GET /api/regions with a valid token",
+    "expected": "List of all active regions (10 in the test data)",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-10",
+    "module": "Dashboard",
+    "input": "GET /api/dashboard/summary before training",
+    "expected": "Summary built from observed values (no model yet)",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-11",
+    "module": "Dashboard",
+    "input": "GET /api/dashboard/trends?months=12",
+    "expected": "Exactly 12 monthly points with labels",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-12",
+    "module": "Satellite values",
+    "input": "Indicators of one region for 2010-08",
+    "expected": "200 OK, four indicator values for that month",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-13",
+    "module": "Satellite values",
+    "input": "Indicators of one region without a month",
+    "expected": "200 OK, the latest month (2021-12)",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-14",
+    "module": "Satellite values",
+    "input": "Month with no data, bad month format, bad region id",
+    "expected": "404, 400 and 400",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-15",
+    "module": "Models",
+    "input": "GET /api/models before any training",
+    "expected": "trained = false, empty list",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-16",
+    "module": "Prediction",
+    "input": "Run a prediction before the model is trained",
+    "expected": "503 Service Unavailable with a clear message",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-17",
+    "module": "Role-based access",
+    "input": "Researcher calls POST /api/models/train",
+    "expected": "403 Forbidden (admin only)",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-18",
+    "module": "Model training",
+    "input": "Administrator calls POST /api/models/train",
+    "expected": "201 Created, four models trained, exactly one marked best",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-19",
+    "module": "Model training",
+    "input": "Train the models a second time",
+    "expected": "Still four models in the latest run and exactly one best",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-20",
+    "module": "Prediction",
+    "input": "Valid indicators and a region",
+    "expected": "201 Created, risk index (0-100) and risk level returned",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-21",
+    "module": "Prediction",
+    "input": "NDVI outside the range -1 to 1",
+    "expected": "400 Bad Request, validation message",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-22",
+    "module": "Role-based access",
+    "input": "Viewer calls POST /api/predictions",
+    "expected": "403 Forbidden",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-23",
+    "module": "Prediction",
+    "input": "Prediction history and CSV export",
+    "expected": "History lists the saved prediction, CSV starts with a header row",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-24",
+    "module": "Risk map",
+    "input": "GET /api/regions/risk (latest month)",
+    "expected": "One entry per region, values come from the model",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-25",
+    "module": "Risk map",
+    "input": "GET /api/regions/risk?month=2010-08",
+    "expected": "Entries for the chosen month and the data range (2001-01 to 2021-12)",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-26",
+    "module": "Settings",
+    "input": "Update thresholds with valid values",
+    "expected": "200 OK, saved values returned",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-27",
+    "module": "Settings",
+    "input": "Moderate threshold higher than the High threshold",
+    "expected": "400 Bad Request",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-28",
+    "module": "Settings",
+    "input": "Read settings back",
+    "expected": "Previously saved thresholds are returned",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-29",
+    "module": "Alerts",
+    "input": "POST /api/alerts/scan for 2010-08",
+    "expected": "At least one alert created from the flood month",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-30",
+    "module": "Alerts",
+    "input": "Scan the same month again",
+    "expected": "No duplicate alerts (created = 0)",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-31",
+    "module": "Alerts",
+    "input": "GET /api/alerts",
+    "expected": "Alerts listed with region names",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-32",
+    "module": "Alerts",
+    "input": "Change alert status; invalid status; invalid id",
+    "expected": "200 for \"investigating\", 400 for a bad status, 400 for a bad id",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-33",
+    "module": "Role-based access",
+    "input": "Viewer calls PATCH /api/alerts/:id",
+    "expected": "403 Forbidden",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-34",
+    "module": "Alerts",
+    "input": "Alert history CSV export",
+    "expected": "CSV file with a header row and the stored alerts",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-35",
+    "module": "Impact analysis",
+    "input": "GET /api/analysis",
+    "expected": "4 correlations, 4 importance weights, ranked regions, 12 monthly averages",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-36",
+    "module": "Dashboard",
+    "input": "GET /api/dashboard/summary after training",
+    "expected": "Values come from the model and the best model is reported",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-37",
+    "module": "System",
+    "input": "Request an unknown route",
+    "expected": "404 Not Found in JSON format",
+    "result": "PASS"
+  }
+]
