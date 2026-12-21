@@ -28,7 +28,7 @@ export default function StatsCard({ title, value, change, trend, icon: Icon, sub
         )}
       </div>
       <div>
-        <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.1em] mb-1.5">{title}</h3>
+        <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1.5">{title}</h3>
         <div className="flex items-baseline gap-2">
           <span className="text-3xl font-black text-slate-900 font-mono tracking-tighter">{value}</span>
           {subValue && (
