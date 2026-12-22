@@ -1,249 +1,133 @@
-# 🌊 Regional Flood Prediction and Mitigation Framework
+# Regional Flood Prediction and Mitigation Framework
 
-An AI-powered flood prediction and monitoring system designed to analyze environmental data and support flood-risk assessment across different districts of Sindh, Pakistan.
+A decision-support prototype that estimates monthly flood risk for 37 districts and cities across Pakistan.
+It combines satellite-derived indicators (precipitation, temperature, NDVI, NDSI) from Google Earth Engine
+with four machine-learning regression models, and presents the results in a web dashboard.
 
-## 📌 Project Overview
+> Research and decision-support prototype. It is **not** an official flood warning service.
 
-The **Regional Flood Prediction and Mitigation Framework** is a Final Year Project (FYP) that aims to use Machine Learning and environmental data analysis to support flood prediction and risk monitoring.
+## Architecture
 
-The system analyzes environmental indicators such as rainfall, temperature, vegetation index (NDVI), snow index (NDSI), and historical surface-water information to identify flood-related patterns.
-
-It provides a web-based dashboard where users can explore historical flood data, monitor environmental conditions, view prediction results, and access flood alerts.
-
-## 🎯 Project Objectives
-
-- Analyze historical flood and environmental data.
-- Apply Machine Learning techniques for flood-risk prediction.
-- Monitor environmental indicators across selected districts of Pakistan.
-- Provide an interactive dashboard for data visualization.
-- Support early flood-risk awareness through prediction results and alerts.
-
-## ✨ Key Features
-
-- **Interactive Dashboard:** View flood-related statistics and environmental information.
-- **Historical Flood Data:** Explore monthly historical records for selected districts.
-- **Flood Prediction:** Generate flood-risk predictions using trained Machine Learning models.
-- **Multiple ML Models:** Compare Linear Regression, Decision Tree, Random Forest, and Support Vector Regression (SVR).
-- **Environmental Data Analysis:** Analyze rainfall, temperature, NDVI, and NDSI.
-- **District-wise Monitoring:** Explore flood-related information for different districts.
-- **Alert Management:** Display alerts based on defined flood-risk conditions.
-- **Data Visualization:** Present trends and statistics through interactive charts.
-
-## 🧠 Machine Learning Models
-
-The project explores the following Machine Learning algorithms:
-
-| Model | Purpose |
+| Part | Technology |
 |---|---|
-| Linear Regression | Predict numerical flood-related values |
-| Decision Tree | Learn patterns from environmental indicators |
-| Random Forest | Combine multiple decision trees for prediction |
-| Support Vector Regression (SVR) | Model relationships between environmental inputs and target values |
+| Frontend | React, Vite, Tailwind CSS, Recharts, Leaflet (OpenStreetMap tiles) |
+| Backend | Node.js, Express.js, JWT authentication, role-based access |
+| Database | MongoDB Atlas (Mongoose) |
+| Machine learning | Python, scikit-learn, pandas, NumPy (run by the backend as a child process) |
+| Data source | Google Earth Engine (CHIRPS, ERA5-Land, MODIS NDVI / NDSI, JRC Global Surface Water) |
 
-Models are evaluated using appropriate performance metrics to assess their predictive performance.
+Roles: **admin** (everything, including model training), **researcher** (predictions and alerts),
+**viewer** (read-only). Everybody who registers becomes a researcher; change a role with `npm run set-role`.
 
-## 🛰️ Data Sources and Environmental Indicators
+Main pages: Dashboard, Flood Prediction (what-if prediction and seasonal risk outlook), Impact Analysis,
+Regional Map and Alert Center (scan, resolve, clear, export).
 
-The project uses Google Earth Engine (GEE) to prepare historical environmental datasets.
+## Prerequisites
 
-| Indicator | Description |
-|---|---|
-| CHIRPS | Rainfall / precipitation data |
-| ERA5-Land | Temperature data |
-| MODIS NDVI | Vegetation index |
-| MODIS NDSI | Snow index |
-| JRC Surface Water | Historical surface-water information |
+- Node.js 18 or newer
+- Python 3.9 or newer
+- A MongoDB Atlas cluster (network access must allow your IP)
+- Internet access (the map loads OpenStreetMap tiles)
 
-**Dataset Coverage:**
-- Region: Selected districts of Sindh, Pakistan
-- Time Period: 2001–2021
-- Temporal Resolution: Monthly
-- Format: CSV
-
-## 🛠️ Technologies Used
-
-### Frontend
-- React.js
-- JavaScript
-- HTML5
-- CSS3
-- Tailwind CSS
-- Vite
-
-### Backend
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- REST APIs
-- JWT Authentication
-
-### Machine Learning
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Joblib
-
-### Data Processing
-- Google Earth Engine
-- CHIRPS
-- ERA5-Land
-- MODIS
-- JRC Global Surface Water
-
-### Development Tools
-- Visual Studio Code
-- Git
-- GitHub
-- Postman
-- MongoDB Atlas
-
-## 🏗️ System Architecture
-
-The system follows a client-server architecture with a separate Machine Learning component.
-
-```text
-React Frontend
-      |
-      v
-Node.js / Express Backend
-      |
-      +------> MongoDB Atlas
-      |
-      +------> Python ML Component
-                       |
-                       v
-                Prediction Results
-                       |
-                       v
-                 React Dashboard
-```
-
-## 📂 Project Structure
-
-```text
-Regional-Flood-Prediction/
-│
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   └── package.json
-│
-├── FYP2-Backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── models/
-│   ├── routes/
-│   ├── middleware/
-│   ├── seed/
-│   ├── data/
-│   ├── python/
-│   ├── server.js
-│   └── package.json
-│
-└── README.md
-```
-
-*Note: Adjust the folder names above if your repository uses a different structure.*
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-```
-
-```bash
-cd YOUR-REPOSITORY
-```
-
-### 2. Frontend Setup
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-### 3. Backend Setup
-
-Open another terminal:
+## Backend setup
 
 ```bash
 cd FYP2-Backend
 npm install
+pip install -r ml/requirements.txt
 ```
 
-Create a `.env` file in the backend directory:
+Create a `.env` file (never commit it):
 
-```env
+```
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret_key
+MONGO_URI=<your MongoDB connection string, with a database name>
+JWT_SECRET=<a long random string>
+JWT_EXPIRES_IN=7d
+ADMIN_EMAIL=<the e-mail you will register with, it becomes the administrator>
+PYTHON_PATH=python
+# Optional. By default the tests use the database name of MONGO_URI plus "_test":
+# MONGO_URI_TEST=<a SEPARATE database whose name ends with _test>
 ```
 
-Start the backend:
+### Load the data and train the models
 
 ```bash
-npm run dev
+npm run seed:pk                                   # creates the 37 regions (and makes ADMIN_EMAIL an admin if registered)
+npm run import:csv -- data/<file>.csv real-v1 GEE # run once per GEE export file
+npm run train                                     # trains 4 models, stores metrics, selects the best model
 ```
 
-### 4. Python Environment Setup
+`import:csv` removes low-quality (cloudy) rows and rescales the flood label over the whole database, so the
+files of different provinces end up on the same 0 to 100 scale.
 
-Navigate to the backend's Python directory:
+### Run
 
 ```bash
-cd python
+npm run dev      # development (nodemon), http://localhost:5000
+npm start        # plain node
 ```
 
-Install dependencies:
+Register an account in the web app, put its e-mail in `ADMIN_EMAIL` and run `npm run seed:pk` again to make it admin.
+
+## Frontend setup
 
 ```bash
-pip install -r requirements.txt
+cd frontend
+npm install
 ```
 
-*Python model training and prediction scripts are being integrated into the backend workflow.*
+Create `.env`:
 
-## 🔌 API Overview
+```
+VITE_API_URL=http://localhost:5000
+```
 
-The backend is designed around RESTful APIs.
+```bash
+npm run dev      # http://localhost:3000
+```
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a user |
-| POST | `/api/auth/login` | User login |
-| GET | `/api/auth/profile` | Get user profile |
-| GET | `/api/flood/regions` | Get available districts |
-| GET | `/api/flood` | Get historical flood records |
-| GET | `/api/dashboard` | Get dashboard statistics |
-| POST | `/api/predictions` | Generate a prediction |
-| GET | `/api/predictions` | Get prediction history |
-| GET | `/api/alerts` | Get flood alerts |
+## Useful scripts
 
-*Endpoints are subject to implementation and may change during development.*
+| Command | Purpose |
+|---|---|
+| `npm run check:month -- 2010-08` | Shows observed vs. model values for one month and the distribution of the risk index (helps to choose alert thresholds) |
+| `npm run test:api` | Runs 41 automated API test cases against a separate `_test` database (your real data is not touched) |
+| `npm run set-role -- user@example.com admin` | Changes the role of a registered user (`admin`, `researcher` or `viewer`) |
+| `npm run train` | Re-trains the four models on the data in the database |
 
-## 📊 Expected Outcomes
+## Data pipeline (Google Earth Engine)
 
-- A centralized platform for historical flood-related data.
-- Machine Learning-based flood-risk assessment.
-- District-wise environmental monitoring.
-- Visual representation of historical trends and predictions.
-- Improved access to flood-related information for awareness and decision support.
+`gee/gee_pakistan.js` exports monthly values (2001 to 2021) for each group of districts to CSV (run it once per group in the
+Earth Engine Code Editor). For every district a 25 km buffer around the district centre is used:
 
-## 🚀 Future Improvements
+- precipitation: CHIRPS daily, summed per month
+- temperature: ERA5-Land monthly, converted to degrees Celsius
+- NDVI: MODIS MOD13A2; NDSI: MODIS MOD10A1 (upper Indus basin)
+- flood label: share of temporary surface water (JRC Global Surface Water, permanent water removed), rescaled to a 0 to 100 index
 
-- Integration of real-time environmental data.
-- Improved prediction accuracy using validated flood labels.
-- Additional satellite and meteorological data sources.
-- More advanced Machine Learning and Deep Learning models.
-- Improved alert delivery and notification functionality.
-- Deployment to a cloud hosting platform.
+## Project structure
 
-## ⚠️ Disclaimer
+```
+FYP2-Backend/
+  app.js, server.js        Express app and entry point
+  config/                  database connection
+  controllers/, routes/    REST API
+  middleware/              authentication, validation, error handling
+  models/                  Mongoose models
+  services/                ML integration, risk calculation, alerts
+  seed/, gee/              regions, CSV importer, Earth Engine script
+  ml/                      train.py, predict.py, requirements.txt
+  scripts/                 train.js, checkMonth.js
+  tests/                   api.test.js
+```
 
-This project is developed for academic and research purposes. Predictions are intended to support flood-risk awareness and analysis. They should not be treated as official warnings or a replacement for information from authorized disaster-management authorities.
+## Known limitations
 
-
-⭐ If you find this project interesting, feel free to explore the repository and follow its development.
+- The flood label is a satellite-based proxy (surface-water extent), not an official flood record. It is weaker in mountain areas.
+- The JRC water data ends in December 2021, so the 2022 floods are not in the data set.
+- The four indicators do not include upstream river discharge, so the models tend to underestimate extreme flood months.
+- The risk index is relative to the worst month in the data set; it is not a calibrated probability.
+- Districts are represented by a 25 km circle around the district centre, not by the official district boundary.
+- The system works on historical monthly data; live satellite feeds are future work.
+- The "seasonal risk outlook" applies the model to the typical (average, wet and dry) conditions of a calendar month. It is not a weather forecast.
