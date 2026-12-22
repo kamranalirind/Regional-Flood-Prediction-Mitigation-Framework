@@ -34,14 +34,8 @@ exports.update = asyncHandler(async (req, res) => {
   res.json({ success: true, alert });
 });
 
-// DELETE /api/alerts
-exports.clear = asyncHandler(async (req, res) => {
-  const result = await Alert.deleteMany({});
-  res.json({ success: true, deletedCount: result.deletedCount || 0 });
-});
-
 // POST /api/alerts/scan   { month: '2010-08' } (optional)
-// -> har region ke (sab se naye ya chune hue mahine ke) data ka risk dekh kar alerts banana
+// -> checks the risk of every region (newest data or the chosen month) and creates alerts
 exports.scan = asyncHandler(async (req, res) => {
   const th = await getThresholds(req.user._id);
   if (!th.alertsEnabled) throw httpError(400, 'Alerts are disabled in Settings');
@@ -77,4 +71,21 @@ exports.exportCsv = asyncHandler(async (req, res) => {
   res.header('Content-Type', 'text/csv');
   res.attachment('alert_history.csv');
   res.send(toCsv(rows, ['createdAt', 'region', 'level', 'riskIndex', 'status', 'message']));
+});
+
+// DELETE /api/alerts?status=resolved   or   ?status=all
+exports.clear = asyncHandler(async (req, res) => {
+  const scope = req.query.status || 'all';
+  if (!['resolved', 'all'].includes(scope)) throw httpError(400, 'status must be "resolved" or "all"');
+  const result = await Alert.deleteMany(scope === 'resolved' ? { status: 'resolved' } : {});
+  res.json({ success: true, deleted: result.deletedCount });
+});
+
+// DELETE /api/alerts/:id
+exports.remove = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw httpError(400, 'Invalid alert id');
+  const alert = await Alert.findByIdAndDelete(id);
+  if (!alert) throw httpError(404, 'Alert not found');
+  res.json({ success: true });
 });

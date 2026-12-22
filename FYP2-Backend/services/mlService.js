@@ -13,6 +13,7 @@ const DATA_DIR = path.join(ML_DIR, 'data');
 const MODEL_FILE = path.join(OUT_DIR, 'best_model.joblib');
 
 const isModelReady = () => fs.existsSync(MODEL_FILE);
+const modelVersion = () => (fs.existsSync(MODEL_FILE) ? fs.statSync(MODEL_FILE).mtimeMs : null);
 
 // Python script chalana: input stdin se JSON, output stdout se JSON
 const runPython = (script, args = [], input = null) =>
@@ -119,4 +120,4 @@ async function trainModels(userId = null) {
   };
 }
 
-module.exports = { isModelReady, predictBatch, trainModels };
+module.exports = { isModelReady, modelVersion, predictBatch, trainModels };

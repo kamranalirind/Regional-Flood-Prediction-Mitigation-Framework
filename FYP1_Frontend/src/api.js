@@ -33,7 +33,7 @@ async function request(path, { method = 'GET', body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new Error('Could not connect to the backend. Is the server (npm run dev) running?');
+    throw new Error('Cannot connect to the backend. Is the server (npm run dev) running?');
   }
 
   const data = await res.json().catch(() => ({}));
@@ -71,7 +71,8 @@ export const api = {
   train: () => request('/models/train', { method: 'POST' }),
   predict: (b) => request('/predictions', { method: 'POST', body: b }),
   alerts: () => request('/alerts'),
-  clearAlerts: () => request('/alerts', { method: 'DELETE' }),
+  clearAlerts: (scope = 'all') => request(`/alerts?status=${encodeURIComponent(scope)}`, { method: 'DELETE' }),
+  outlook: (month) => request(`/outlook?month=${month}`),
   updateAlert: (id, status) => request(`/alerts/${id}`, { method: 'PATCH', body: { status } }),
   scanAlerts: (month) => request('/alerts/scan', { method: 'POST', body: month ? { month } : {} }),
   settings: () => request('/settings'),

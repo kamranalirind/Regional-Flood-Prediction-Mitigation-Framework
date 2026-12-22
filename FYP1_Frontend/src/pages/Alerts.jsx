@@ -38,6 +38,21 @@ export default function Alerts({ user, onChange }) {
     }
   };
 
+  const clear = async (scope) => {
+    const text = scope === 'all' ? 'Delete ALL alerts (also the open ones)?' : 'Delete all resolved alerts?';
+    if (!window.confirm(text)) return;
+    setError('');
+    setInfo('');
+    try {
+      const r = await api.clearAlerts(scope);
+      setInfo(`${r.deleted} alert(s) deleted.`);
+      load();
+      onChange?.();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
   const setStatus = async (id, status) => {
     try {
       await api.updateAlert(id, status);
@@ -71,6 +86,12 @@ export default function Alerts({ user, onChange }) {
             >
               <AlertTriangle size={18} /> {busy ? 'Scanning...' : 'Scan Regions'}
             </button>
+            <button onClick={() => clear('resolved')} className="px-4 py-3 border border-slate-200 bg-white text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-50">
+              Clear resolved
+            </button>
+            <button onClick={() => clear('all')} className="px-4 py-3 border border-red-200 bg-white text-red-600 rounded-2xl font-bold text-sm hover:bg-red-50">
+              Clear all
+            </button>
           </div>
         )}
       </div>
@@ -80,7 +101,7 @@ export default function Alerts({ user, onChange }) {
 
       {!alerts && !error && <Loading text="Loading alerts..." />}
       {alerts && alerts.length === 0 && (
-        <Empty title="No alerts" text="Press 'Scan Regions' (you can also select a month, such as 2010-08), or select a region on the Prediction page and run a prediction." />
+        <Empty title="No alerts" text="Click 'Scan Regions' (you can also pick a month, e.g. 2010-08) or run a prediction with a region selected on the Prediction page." />
       )}
 
       <div className="space-y-4">

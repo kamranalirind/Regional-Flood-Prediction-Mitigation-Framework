@@ -26,6 +26,7 @@ app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/models', require('./routes/modelRoutes'));
 app.use('/api/predictions', require('./routes/predictionRoutes'));
 app.use('/api/alerts', require('./routes/alertRoutes'));
+app.use('/api/outlook', require('./routes/outlookRoutes'));
 app.use('/api/settings', require('./routes/settingRoutes'));
 app.use('/api/analysis', require('./routes/analysisRoutes'));
 

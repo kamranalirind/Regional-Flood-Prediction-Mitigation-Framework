@@ -4,9 +4,8 @@
  * It starts the Express app, fills a SEPARATE test database with generated data, runs the
  * test cases below and prints a PASS / FAIL table. It never touches your real database.
  *
- * Setup:  add MONGO_URI_TEST to .env. It must point to a different database whose name ends
- *         with "_test", for example:
- *         MONGO_URI_TEST=mongodb://...mongodb.net:27017/flood_fyp_test?ssl=true&...
+ * Setup:  nothing, the test database is derived from MONGO_URI (database name + "_test").
+ *         Optional: set MONGO_URI_TEST yourself (the database name must end with "_test").
  * Run:    npm run test:api
  * Needs:  Python with pandas, numpy, scikit-learn and joblib (the same as "npm run train").
  */
@@ -18,16 +17,26 @@ const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
 
-const URI = process.env.MONGO_URI_TEST;
+// Test database: MONGO_URI_TEST if it is set, otherwise the same connection string as MONGO_URI
+// with "_test" added to the database name (the real database is never used).
+function testUriFrom(uri) {
+  const m = (uri || '').match(/^(mongodb(?:\+srv)?:\/\/[^/?]+)\/?([^?]*)(\?.*)?$/);
+  if (!m) return null;
+  const db = m[2] || 'flood_fyp';
+  return `${m[1]}/${db.endsWith('_test') ? db : db + '_test'}${m[3] || ''}`;
+}
+const URI = (process.env.MONGO_URI_TEST || '').trim() || testUriFrom(process.env.MONGO_URI);
 if (!URI) {
-  console.error('MONGO_URI_TEST is not set. Add a separate test database to .env (name must end with "_test").');
+  console.error('Could not find a database connection string. Set MONGO_URI in .env.');
   process.exit(1);
 }
 const dbName = (URI.match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]*)/) || [])[1];
-if (!dbName || !dbName.endsWith('_test')) {
-  console.error(`Refusing to run: the database name in MONGO_URI_TEST must end with "_test" (found "${dbName || ''}").`);
+if (!dbName || !dbName.endsWith('_test') || dbName.includes('.')) {
+  console.error(`Refusing to run: the test database name must end with "_test" and must not contain dots (found "${dbName || ''}").`);
+  console.error('Fix: remove MONGO_URI_TEST from .env, the tests will build the test database name from MONGO_URI.');
   process.exit(1);
 }
+console.log(`Using test database: ${dbName}`);
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 
 const Region = require('../models/Region');
@@ -277,9 +286,36 @@ async function call(method, p, body, token) {
     const r = await call('GET', '/alerts/export', null, admin);
     assert(r.status === 200 && String(r.data).startsWith('createdAt,region') && String(r.data).split('\n').length > 1);
   });
+  await tc('Role-based access', 'Viewer calls DELETE /api/alerts?status=all', '403 Forbidden', async () => {
+    assert((await call('DELETE', '/alerts?status=all', null, viewer)).status === 403);
+  });
+  await tc('Alerts', 'Clear alerts: invalid scope, resolved only, then all', '400 for a bad scope, resolved alerts removed first, then the list is empty', async () => {
+    assert((await call('DELETE', '/alerts?status=bogus', null, admin)).status === 400);
+    assert((await call('PATCH', `/alerts/${alertId}`, { status: 'resolved' }, admin)).status === 200);
+    const a = await call('DELETE', '/alerts?status=resolved', null, admin);
+    assert(a.status === 200 && a.data.deleted >= 1, JSON.stringify(a.data));
+    const before = (await call('GET', '/alerts', null, admin)).data.alerts.length;
+    const b = await call('DELETE', '/alerts?status=all', null, admin);
+    assert(b.status === 200 && b.data.deleted === before, JSON.stringify(b.data));
+    assert((await call('GET', '/alerts', null, admin)).data.alerts.length === 0);
+  });
   await tc('Impact analysis', 'GET /api/analysis', '4 correlations, 4 importance weights, ranked regions, 12 monthly averages', async () => {
     const r = await call('GET', '/analysis', null, admin);
     assert(r.status === 200 && r.data.correlations.length === 4 && r.data.importance.length === 4 && r.data.topRegions.length === 10 && r.data.monthly.length === 12);
+  });
+  await tc('Risk outlook', 'GET /api/outlook?month=8 (viewer allowed)', 'One entry per region with normal, wet and dry scenarios (index 0-100) and a risk level', async () => {
+    const r = await call('GET', '/outlook?month=8', null, viewer);
+    assert(r.status === 200 && r.data.monthName === 'August' && r.data.regions.length === 10, JSON.stringify(r.data).slice(0, 200));
+    for (const x of r.data.regions) {
+      for (const sc of ['normal', 'wet', 'dry']) {
+        assert(x[sc].riskIndex >= 0 && x[sc].riskIndex <= 100 && ['Low', 'Moderate', 'High'].includes(x[sc].riskLevel));
+      }
+      assert(x.wet.inputs.precipitation >= x.dry.inputs.precipitation);
+    }
+  });
+  await tc('Risk outlook', 'GET /api/outlook with month 13 and without a month', '400 Bad Request', async () => {
+    assert((await call('GET', '/outlook?month=13', null, admin)).status === 400);
+    assert((await call('GET', '/outlook', null, admin)).status === 400);
   });
   await tc('Dashboard', 'GET /api/dashboard/summary after training', 'Values come from the model and the best model is reported', async () => {
     const r = await call('GET', '/dashboard/summary', null, admin);

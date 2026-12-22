@@ -239,20 +239,48 @@
   },
   {
     "id": "TC-35",
+    "module": "Role-based access",
+    "input": "Viewer calls DELETE /api/alerts?status=all",
+    "expected": "403 Forbidden",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-36",
+    "module": "Alerts",
+    "input": "Clear alerts: invalid scope, resolved only, then all",
+    "expected": "400 for a bad scope, resolved alerts removed first, then the list is empty",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-37",
     "module": "Impact analysis",
     "input": "GET /api/analysis",
     "expected": "4 correlations, 4 importance weights, ranked regions, 12 monthly averages",
     "result": "PASS"
   },
   {
-    "id": "TC-36",
+    "id": "TC-38",
+    "module": "Risk outlook",
+    "input": "GET /api/outlook?month=8 (viewer allowed)",
+    "expected": "One entry per region with normal, wet and dry scenarios (index 0-100) and a risk level",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-39",
+    "module": "Risk outlook",
+    "input": "GET /api/outlook with month 13 and without a month",
+    "expected": "400 Bad Request",
+    "result": "PASS"
+  },
+  {
+    "id": "TC-40",
     "module": "Dashboard",
     "input": "GET /api/dashboard/summary after training",
     "expected": "Values come from the model and the best model is reported",
     "result": "PASS"
   },
   {
-    "id": "TC-37",
+    "id": "TC-41",
     "module": "System",
     "input": "Request an unknown route",
     "expected": "404 Not Found in JSON format",

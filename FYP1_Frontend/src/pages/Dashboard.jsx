@@ -13,6 +13,7 @@ export default function Dashboard({ onAlertChange }) {
   const [trained, setTrained] = useState(false);
   const [metric, setMetric] = useState('risk');
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -36,19 +37,26 @@ export default function Dashboard({ onAlertChange }) {
   const best = models.find((m) => m.isBest);
   const sorted = [...models].sort((a, b) => b.metrics.r2 - a.metrics.r2);
 
-  const clearAlerts = async () => {
-    if (!window.confirm('Clear all alerts? This cannot be undone.')) return;
+  const refreshOpenAlerts = async () => {
+    setActionError('');
     try {
-      await api.clearAlerts();
-      setSummary({ ...summary, activeAlerts: 0 });
-      onAlertChange?.();
+      const result = await api.alerts();
+      const openAlerts = (result.alerts || []).filter((alert) =>
+        ['active', 'investigating'].includes(alert.status)
+      ).length;
+      setSummary((current) => ({ ...current, activeAlerts: openAlerts }));
     } catch (e) {
-      setError(e.message);
+      setActionError(e.message);
     }
   };
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-500">
+      {actionError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+          {actionError}
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <StatsCard
           title="Flood Risk Index"
@@ -63,8 +71,8 @@ export default function Dashboard({ onAlertChange }) {
           change={summary.activeAlerts > 0 ? 'Review' : undefined}
           trend="up"
           icon={RefreshCw}
-          onIconClick={clearAlerts}
-          iconActionTitle="Clear all alerts"
+          onIconClick={refreshOpenAlerts}
+          iconActionTitle="Refresh open alerts"
         />
         <StatsCard
           title="Dataset Records"
